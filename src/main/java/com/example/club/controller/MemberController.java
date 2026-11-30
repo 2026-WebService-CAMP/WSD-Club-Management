@@ -1,0 +1,51 @@
+package com.example.club.controller;
+
+import com.example.club.dto.Member.MemberRequest;
+import com.example.club.dto.Member.MemberResponse;
+import com.example.club.service.MemberService;
+import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/members")
+public class MemberController {
+    private final MemberService service;
+
+    public MemberController(MemberService service) {
+        this.service = service;
+    }
+
+    @GetMapping
+    public ResponseEntity<Page<MemberResponse>> list(
+            @RequestParam(defaultValue = "") String name,
+            @RequestParam(defaultValue = "") String department,
+            @PageableDefault(size = 10) Pageable pageable) {
+        return ResponseEntity.ok(service.list(name, department, pageable));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<MemberResponse> get(@PathVariable Long id) {
+        return ResponseEntity.ok(MemberResponse.from(service.findById(id)));
+    }
+
+    @PostMapping
+    public ResponseEntity<MemberResponse> create(@Valid @RequestBody MemberRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(MemberResponse.from(service.create(request)));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<MemberResponse> update(@PathVariable Long id, @Valid @RequestBody MemberRequest request) {
+        return ResponseEntity.ok(MemberResponse.from(service.update(id, request)));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        service.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+}
