@@ -161,7 +161,34 @@ DTO는 Entity를 API에 직접 노출하지 않고, 클라이언트 요청 및 �
 | `DownloadFile` | 내부 전달 객체 | 파일 원본명과 Resource를 Service에서 Controller로 전달 |
 
 
-## 4. 예외 처리 계획
+## 4. API 명세
+|Method|	Endpoint	|Request|	Response|	HTTP Status|
+|---|---|---|---|---|
+|POST|	/api/members|	MemberRequest|	MemberResponse	|201 / 400, 409|
+|GET|	/api/members?name&department&page&size&sort|	Query	|Page<MemberResponse>	|200 / 400|
+|GET|	/api/members/{id}|	Path	|MemberResponse|	200 / 404|
+|PUT|	/api/members/{id}|	MemberRequest	|MemberResponse	|200 / 400, 404, 409|
+|DELETE|	/api/members/{id}|	Path	|없음|	204 / 404, 409|
+|POST, GET|	/api/activities|	ActivityRequest, Query|	ActivityResponse, Page|	201, 200 / 400|
+|GET, PUT, DELETE|	/api/activities/{id}|	Path, ActivityRequest|	ActivityResponse	|200, 204 / 400, 404|
+|POST, GET|	/api/activities/{id}/attendances|	AttendanceCreateRequest	|AttendanceResponse	|201, 200 / 400, 404, 409|
+|PUT, DELETE|	/api/attendances/{id}|	AttendanceUpdateRequest|	AttendanceResponse|	200, 204 / 400, 404|
+|POST, GET|	/api/activities/{id}/attachments|	multipart files	|List<AttachmentResponse>|	201, 200 / 400, 404|
+|GET|	/api/attachments/{id}/download	|Path|	파일 (Resource)|	200 / 404|
+
+## 5. 테스트 결과
+|테스트	|예상 결과|	실제 결과|
+|---|---|---|
+|이메일 형식이 틀린 회원 등록|	400 VALIDATION_ERROR	|400, 일치|
+|빈 본문으로 회원 등록|	400 VALIDATION_ERROR	|400, 일치|
+|정상 회원 등록	|201, MemberResponse	|500, 불일치|
+|회원 목록 조회 (Try it out)	|200, Page	|500, 불일치|
+|이름·학과 검색과 페이징|	200, 조건에 맞는 목록	|500, 불일치|
+|존재하지 않는 회원 조회|	404 MEMBER_NOT_FOUND	|500, 불일치|
+|회원 수정·삭제|	200, 204|	등록 실패로 미실행|
+
+
+## 6. 예외 처리 계획
 
 공통 예외 처리는 `@RestControllerAdvice`와 `@ExceptionHandler`를 이용하여 구현한다. 오류 응답은 `ApiError` DTO를 사용하여 코드와 메시지를 일관된 형식으로 제공한다.
 
