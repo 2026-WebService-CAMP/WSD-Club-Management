@@ -3,7 +3,7 @@ package com.example.club.domain;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "attendances",
+@Table(name = "camp_attendances",
         uniqueConstraints = {@UniqueConstraint( columnNames = {"member_id", "activity_id"})}) // 중복 방지용
 public class Attendance {
     @Id

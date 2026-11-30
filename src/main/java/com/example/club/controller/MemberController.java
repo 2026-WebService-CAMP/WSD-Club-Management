@@ -4,6 +4,7 @@ import com.example.club.dto.Member.MemberRequest;
 import com.example.club.dto.Member.MemberResponse;
 import com.example.club.service.MemberService;
 import jakarta.validation.Valid;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -24,7 +25,7 @@ public class MemberController {
     public ResponseEntity<Page<MemberResponse>> list(
             @RequestParam(name = "name", defaultValue = "") String name,
             @RequestParam(name = "department", defaultValue = "") String department,
-            @PageableDefault(size = 10) Pageable pageable) {
+            @ParameterObject @PageableDefault(size = 10) Pageable pageable) {
         return ResponseEntity.ok(service.list(name, department, pageable));
     }
 

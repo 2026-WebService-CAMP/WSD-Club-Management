@@ -3,7 +3,7 @@ package com.example.club.domain;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "members")
+@Table(name = "camp_members")
 public class Member {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
