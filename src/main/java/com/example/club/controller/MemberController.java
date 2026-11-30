@@ -22,14 +22,14 @@ public class MemberController {
 
     @GetMapping
     public ResponseEntity<Page<MemberResponse>> list(
-            @RequestParam(defaultValue = "") String name,
-            @RequestParam(defaultValue = "") String department,
+            @RequestParam(name = "name", defaultValue = "") String name,
+            @RequestParam(name = "department", defaultValue = "") String department,
             @PageableDefault(size = 10) Pageable pageable) {
         return ResponseEntity.ok(service.list(name, department, pageable));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<MemberResponse> get(@PathVariable Long id) {
+    public ResponseEntity<MemberResponse> get(@PathVariable("id") Long id) {
         return ResponseEntity.ok(MemberResponse.from(service.findById(id)));
     }
 
@@ -39,12 +39,12 @@ public class MemberController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<MemberResponse> update(@PathVariable Long id, @Valid @RequestBody MemberRequest request) {
+    public ResponseEntity<MemberResponse> update(@PathVariable("id") Long id, @Valid @RequestBody MemberRequest request) {
         return ResponseEntity.ok(MemberResponse.from(service.update(id, request)));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(@PathVariable("id") Long id) {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }
