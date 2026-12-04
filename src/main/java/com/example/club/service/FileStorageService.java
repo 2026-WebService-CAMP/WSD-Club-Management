@@ -6,7 +6,7 @@ import com.example.club.exception.AttachmentNotFoundException;
 import com.example.club.exception.FileStorageException;
 import com.example.club.exception.InvalidFileException;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.PathResource;
+import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -59,7 +59,7 @@ public class FileStorageService {
         if (!path.startsWith(uploadDir) || !Files.exists(path)) {
             throw new AttachmentNotFoundException("서버에 저장된 파일을 찾을 수 없습니다: " + attachment.getOriginalFilename());
         }
-        return new PathResource(path);
+        return new FileSystemResource(path);
     }
 
     public void delete(Attachment attachment) {

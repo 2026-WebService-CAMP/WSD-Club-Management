@@ -4,7 +4,6 @@ import com.example.club.dto.Attendace.AttendanceCreateRequest;
 import com.example.club.dto.Attendace.AttendanceResponse;
 import com.example.club.dto.Attendace.AttendanceUpdateRequest;
 import com.example.club.service.AttendanceService;
-import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;

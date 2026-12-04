@@ -3,7 +3,6 @@ package com.example.club.controller;
 import com.example.club.dto.Attachment.AttachmentResponse;
 import com.example.club.dto.DownloadFile;
 import com.example.club.service.AttachmentService;
-import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
