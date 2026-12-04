@@ -36,6 +36,11 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiError("ACTIVITY_NOT_FOUND", ex.getMessage()));
     }
 
+    @ExceptionHandler(ActivityHasAttendanceException.class)
+    public ResponseEntity<ApiError> activityHasAttendance(ActivityHasAttendanceException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiError("ACTIVITY_HAS_ATTENDANCES", ex.getMessage()));
+    }
+
     @ExceptionHandler(AttendanceNotFoundException.class)
     public ResponseEntity<ApiError> attendanceNotFound(AttendanceNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiError("ATTENDANCE_NOT_FOUND", ex.getMessage()));
