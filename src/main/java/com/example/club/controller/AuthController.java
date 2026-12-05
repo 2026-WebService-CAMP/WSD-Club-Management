@@ -24,7 +24,7 @@ public class AuthController {
         String role = authentication.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority).filter(authority ->
                 authority.equals("ROLE_ADMIN") || authority.equals("ROLE_MEMBER")).findFirst()
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "권환을 확인할 수 없습니다"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "권한을 확인할 수 없습니다"));
 
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("name", user.getClaimAsString("name"));
