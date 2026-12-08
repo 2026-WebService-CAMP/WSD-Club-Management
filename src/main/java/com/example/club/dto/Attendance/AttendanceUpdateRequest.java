@@ -1,4 +1,4 @@
-package com.example.club.dto.Attendace;
+package com.example.club.dto.Attendance;
 
 import jakarta.validation.constraints.NotBlank;
 

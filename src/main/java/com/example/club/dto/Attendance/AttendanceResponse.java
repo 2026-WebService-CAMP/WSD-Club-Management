@@ -1,4 +1,4 @@
-package com.example.club.dto.Attendace;
+package com.example.club.dto.Attendance;
 
 public record AttendanceResponse(
         Long id,
