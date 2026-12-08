@@ -1,8 +1,8 @@
 package com.example.club.controller;
 
-import com.example.club.dto.Attendace.AttendanceCreateRequest;
-import com.example.club.dto.Attendace.AttendanceResponse;
-import com.example.club.dto.Attendace.AttendanceUpdateRequest;
+import com.example.club.dto.Attendance.AttendanceCreateRequest;
+import com.example.club.dto.Attendance.AttendanceResponse;
+import com.example.club.dto.Attendance.AttendanceUpdateRequest;
 import com.example.club.service.AttendanceService;
 import jakarta.validation.Valid;
 import org.springdoc.core.annotations.ParameterObject;
