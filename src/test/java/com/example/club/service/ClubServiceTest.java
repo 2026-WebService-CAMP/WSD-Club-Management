@@ -16,7 +16,7 @@ import static org.mockito.Mockito.*;
 class ClubServiceTest {
     private final MockHttpServletRequest request = new MockHttpServletRequest();
     private final MemberRepository members = mock(MemberRepository.class);
-    private final ClubService clubs = new ClubService(request, members, "1=CAMP,2=포커스,3=어쿠스틱");
+    private final ClubService clubs = new ClubService(request, members, "1=CAMP,2=포커스,3=어쿠스틱", "");
 
     ClubServiceTest() {
         OidcUser user = mock(OidcUser.class);
@@ -83,5 +83,36 @@ class ClubServiceTest {
         assertTrue(service.changeRole(1L, true, member.getEmail()).clubAdmin());
         assertThrows(ResponseStatusException.class, () -> service.delete(1L));
         assertFalse(service.changeRole(1L, false, member.getEmail()).clubAdmin());
+    }
+
+    @Test
+    void profileAccountGetsTwoIndependentClubsWithoutAdminPrivileges() {
+        ClubService service = new ClubService(request, members, "1=CAMP,2=포커스,3=어쿠스틱", "Student@handong.ac.kr");
+        assertEquals(List.of("God's fellow", "한방스윙스"),
+                service.loginClubs().stream().map(ClubService.Club::name).toList());
+        for (long id : List.of(4L, 5L)) {
+            request.removeAttribute("camp.club");
+            request.removeHeader("X-Club-Id");
+            request.addHeader("X-Club-Id", Long.toString(id));
+            assertEquals(id, service.currentId());
+            assertFalse(service.canManage());
+        }
+        Member manager = registered(4);
+        manager.setClubAdmin(true);
+        when(members.findByEmailIgnoreCase(manager.getEmail())).thenReturn(List.of(manager));
+        assertEquals(List.of(ClubService.Role.CLUB_ADMIN, ClubService.Role.MEMBER),
+                service.loginClubs().stream().map(ClubService.Club::role).toList());
+        request.addUserRole("ADMIN");
+        assertEquals(List.of(4L, 5L), service.loginClubs().stream().map(ClubService.Club::id).toList());
+        assertTrue(service.loginClubs().stream().allMatch(c -> c.role() == ClubService.Role.ADMIN));
+    }
+
+    @Test
+    void otherAccountsOnlySeeRegisteredClubs() {
+        ClubService service = new ClubService(request, members, "1=CAMP", "other@handong.ac.kr");
+        when(members.findByEmailIgnoreCase("student@handong.ac.kr")).thenReturn(List.of(registered(1)));
+        assertEquals(List.of(1L), service.loginClubs().stream().map(ClubService.Club::id).toList());
+        request.addHeader("X-Club-Id", "4");
+        assertThrows(ResponseStatusException.class, service::currentId);
     }
 }

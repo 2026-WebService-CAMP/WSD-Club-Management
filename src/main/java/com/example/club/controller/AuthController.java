@@ -38,7 +38,7 @@ public class AuthController {
         response.put("email", user.getClaimAsString("email"));
         response.put("picture", user.getClaimAsString("picture"));
         response.put("role", role);
-        response.put("clubs", clubs.available());
+        response.put("clubs", clubs.loginClubs());
 
         return response;
     }
