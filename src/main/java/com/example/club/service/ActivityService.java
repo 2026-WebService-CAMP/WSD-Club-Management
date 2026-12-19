@@ -23,8 +23,11 @@ public class ActivityService {
     private final AttachmentRepository attachmentRepository;
     private final FileStorageService storageService;
 
-    public ActivityService(ActivityRepository repository, AttendanceRepository attendanceRepository,
+    private final ClubService clubs;
+
+    public ActivityService(ClubService clubs, ActivityRepository repository, AttendanceRepository attendanceRepository,
                            AttachmentRepository attachmentRepository, FileStorageService storageService) {
+        this.clubs = clubs;
         this.repository = repository;
         this.attendanceRepository = attendanceRepository;
         this.attachmentRepository = attachmentRepository;
@@ -34,9 +37,9 @@ public class ActivityService {
     public Page<ActivityResponse> list(String title, Pageable pageable) {
         Page<Activity> activities;
         if (title.isBlank()) {
-            activities = repository.findAll(pageable);
+            activities = repository.findByClubId(clubs.currentId(), pageable);
         } else {
-            activities = repository.findByTitleContaining(title, pageable);
+            activities = repository.findByClubIdAndTitleContaining(clubs.currentId(), title, pageable);
         }
         return activities.map(this::toResponse);
     }
@@ -46,12 +49,12 @@ public class ActivityService {
     }
 
     public Activity getActivity(Long id) {
-        return repository.findById(id).orElseThrow(() -> new ActivityNotFoundException(id));
+        return repository.findByIdAndClubId(id, clubs.currentId()).orElseThrow(() -> new ActivityNotFoundException(id));
     }
 
     @Transactional
     public ActivityResponse create(ActivityRequest request) {
-        Activity saved = repository.save(new Activity(null, request.title(), request.description(),
+        Activity saved = repository.save(new Activity(null, clubs.currentId(), request.title(), request.description(),
                 request.activityDate(), request.location(), request.reportContent()));
         return toResponse(saved);
     }

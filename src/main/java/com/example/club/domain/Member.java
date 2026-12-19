@@ -3,13 +3,23 @@ package com.example.club.domain;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "camp_members")
+@Table(name = "camp_members", uniqueConstraints = @UniqueConstraint(columnNames = {"club_id", "student_number"}))
 public class Member {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false, updatable = false)
+    private Long clubId;
+
+    @Column(nullable = false)
+    private boolean clubAdmin;
+
+    public boolean isClubAdmin() { return clubAdmin; }
+
+    public void setClubAdmin(boolean clubAdmin) { this.clubAdmin = clubAdmin; }
+
+    @Column(nullable = false)
     private String studentNumber;
 
     @Column(nullable = false)
@@ -24,14 +34,17 @@ public class Member {
 
     protected Member(){}
 
-    public Member(Long id, String studentNumber, String name, String department, String email, String phoneNumber) {
+    public Member(Long id, Long clubId, String studentNumber, String name, String department, String email, String phoneNumber) {
         this.id = id;
+        this.clubId = clubId;
         this.studentNumber = studentNumber;
         this.name = name;
         this.department = department;
         this.email = email;
         this.phoneNumber = phoneNumber;
     }
+
+    public Long getClubId() { return clubId; }
 
     public Long getId() {
         return id;

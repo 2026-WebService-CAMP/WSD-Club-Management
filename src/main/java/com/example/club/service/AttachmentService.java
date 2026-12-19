@@ -22,8 +22,11 @@ public class AttachmentService {
     private final ActivityRepository activityRepository;
     private final FileStorageService storageService;
 
-    public AttachmentService(AttachmentRepository repository, ActivityRepository activityRepository,
+    private final ClubService clubs;
+
+    public AttachmentService(ClubService clubs, AttachmentRepository repository, ActivityRepository activityRepository,
                              FileStorageService storageService) {
+        this.clubs = clubs;
         this.repository = repository;
         this.activityRepository = activityRepository;
         this.storageService = storageService;
@@ -72,11 +75,11 @@ public class AttachmentService {
     }
 
     private Attachment getAttachment(Long id) {
-        return repository.findById(id).orElseThrow(() -> new AttachmentNotFoundException(id));
+        return repository.findByIdAndActivity_ClubId(id, clubs.currentId()).orElseThrow(() -> new AttachmentNotFoundException(id));
     }
 
     private Activity getActivity(Long id) {
-        return activityRepository.findById(id).orElseThrow(() -> new ActivityNotFoundException(id));
+        return activityRepository.findByIdAndClubId(id, clubs.currentId()).orElseThrow(() -> new ActivityNotFoundException(id));
     }
 
     private AttachmentResponse toResponse(Attachment attachment) {

@@ -17,4 +17,5 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Long> {
     List<Attendance> findByActivity(Activity activity);
 
     Optional<Attendance> findByMemberAndActivity(Member member, Activity activity);
+    Optional<Attendance> findByIdAndActivity_ClubId(Long id, Long clubId);
 }

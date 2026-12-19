@@ -8,10 +8,12 @@ public record MemberResponse(
         String name,
         String department,
         String email,
-        String phoneNumber
+        String phoneNumber,
+        boolean clubAdmin
 ) {
-    public static MemberResponse from(Member member) {
-        return new MemberResponse(member.getId(), member.getStudentNumber(), member.getName(),
-                member.getDepartment(), member.getEmail(), member.getPhoneNumber());
+    public static MemberResponse from(Member member, boolean manage) {
+        return new MemberResponse(member.getId(), manage ? member.getStudentNumber() : null, member.getName(),
+                member.getDepartment(), manage ? member.getEmail() : null, manage ? member.getPhoneNumber() : null,
+                member.isClubAdmin());
     }
 }
