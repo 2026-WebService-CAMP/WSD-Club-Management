@@ -18,11 +18,15 @@ public class ClubService {
     public record Club(Long id, String name, Role role) {}
 
     private final List<Club> catalog = new ArrayList<>();
+    private final List<Club> profiles = new ArrayList<>();
+    private final String profileEmail;
     private final HttpServletRequest request;
     private final MemberRepository members;
 
     public ClubService(HttpServletRequest request, MemberRepository members,
-                       @Value("${CAMP_CLUBS:1=CAMP,2=포커스,3=어쿠스틱}") String settings) {
+                       @Value("${CAMP_CLUBS:1=CAMP,2=포커스,3=어쿠스틱}") String settings,
+                       @Value("${app.clubs.profile-email}") String profileEmail) {
+        this.profileEmail = profileEmail.trim();
         this.request = request;
         this.members = members;
         Set<Long> ids = new HashSet<>();
@@ -34,19 +38,51 @@ public class ClubService {
             }
             catalog.add(new Club(id, pair[1].trim(), Role.ADMIN));
         }
+        if (!this.profileEmail.isBlank()) {
+            addProfile(4L, "God's fellow");
+            addProfile(5L, "한방스윙스");
+        }
     }
 
-    public List<Club> available() {
+    private void addProfile(long id, String name) {
+        for (Club club : catalog) {
+            if (club.name().equals(name)) {
+                profiles.add(club);
+                return;
+            }
+        }
+        if (catalog.stream().anyMatch(c -> c.id() == id)) {
+            throw new IllegalArgumentException("CAMP_CLUBS에서 동아리 ID가 중복됩니다: " + id);
+        }
+        Club club = new Club(id, name, Role.ADMIN);
+        profiles.add(club);
+        catalog.add(club);
+    }
+
+    public List<Club> loginClubs() {
+        List<Club> clubs = available();
+        if (!profileEmail.equalsIgnoreCase(currentUser().getEmail())) return clubs;
+        return clubs.stream().filter(c -> profiles.stream().anyMatch(p -> p.id().equals(c.id()))).toList();
+    }
+
+    private OidcUser currentUser() {
         if (!(request.getUserPrincipal() instanceof Authentication auth)
                 || !(auth.getPrincipal() instanceof OidcUser user)) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "로그인이 필요합니다.");
         }
-        return available(user, isGlobalAdmin());
+        return user;
+    }
+
+    public List<Club> available() {
+        return available(currentUser(), isGlobalAdmin());
     }
 
     private List<Club> available(OidcUser user, boolean globalAdmin) {
         if (globalAdmin) return List.copyOf(catalog);
         Map<Long, Role> roles = new HashMap<>();
+        if (profileEmail.equalsIgnoreCase(user.getEmail())) {
+            for (Club profile : profiles) roles.put(profile.id(), Role.MEMBER);
+        }
         for (Member member : members.findByEmailIgnoreCase(user.getEmail())) {
             if (!user.getEmail().equalsIgnoreCase(member.getEmail())) continue;
             if (member.isClubAdmin()) roles.put(member.getClubId(), Role.CLUB_ADMIN);
