@@ -1,6 +1,7 @@
 package com.example.club.controller;
 
 
+import com.example.club.service.ClubService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -16,6 +17,12 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
+    private final ClubService clubs;
+
+    public AuthController(ClubService clubs) {
+        this.clubs = clubs;
+    }
+
     @GetMapping("/me")
     public Map<String, Object> me(Authentication authentication) {
         if (!(authentication.getPrincipal() instanceof OidcUser user)) {
@@ -31,6 +38,7 @@ public class AuthController {
         response.put("email", user.getClaimAsString("email"));
         response.put("picture", user.getClaimAsString("picture"));
         response.put("role", role);
+        response.put("clubs", clubs.available());
 
         return response;
     }

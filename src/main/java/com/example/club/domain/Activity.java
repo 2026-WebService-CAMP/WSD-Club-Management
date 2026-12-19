@@ -13,6 +13,9 @@ public class Activity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false, updatable = false)
+    private Long clubId;
+
     @Column(nullable = false)
     private String title;
 
@@ -30,8 +33,9 @@ public class Activity {
 
     protected Activity(){}
 
-    public Activity(Long id, String title, String description, LocalDate activityDate, String location, String reportContent) {
+    public Activity(Long id, Long clubId, String title, String description, LocalDate activityDate, String location, String reportContent) {
         this.id = id;
+        this.clubId = clubId;
         this.title = title;
         this.description = description;
         this.activityDate = activityDate;

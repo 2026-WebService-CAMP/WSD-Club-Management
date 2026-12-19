@@ -44,6 +44,14 @@ public class MemberController {
         return ResponseEntity.ok(service.update(id, request));
     }
 
+    public record RoleRequest(@jakarta.validation.constraints.NotNull Boolean clubAdmin, String email) {}
+
+    @PatchMapping("/{id}/role")
+    public ResponseEntity<MemberResponse> changeRole(@PathVariable("id") Long id,
+                                                     @Valid @RequestBody RoleRequest request) {
+        return ResponseEntity.ok(service.changeRole(id, request.clubAdmin(), request.email()));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable("id") Long id) {
         service.delete(id);

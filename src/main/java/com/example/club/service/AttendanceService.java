@@ -27,8 +27,11 @@ public class AttendanceService {
     private final ActivityRepository activityRepository;
     private final MemberService memberService;
 
-    public AttendanceService(AttendanceRepository repository, ActivityRepository activityRepository,
+    private final ClubService clubs;
+
+    public AttendanceService(ClubService clubs, AttendanceRepository repository, ActivityRepository activityRepository,
                              MemberService memberService) {
+        this.clubs = clubs;
         this.repository = repository;
         this.activityRepository = activityRepository;
         this.memberService = memberService;
@@ -66,11 +69,11 @@ public class AttendanceService {
     }
 
     private Attendance getAttendance(Long id) {
-        return repository.findById(id).orElseThrow(() -> new AttendanceNotFoundException(id));
+        return repository.findByIdAndActivity_ClubId(id, clubs.currentId()).orElseThrow(() -> new AttendanceNotFoundException(id));
     }
 
     private Activity getActivity(Long id) {
-        return activityRepository.findById(id).orElseThrow(() -> new ActivityNotFoundException(id));
+        return activityRepository.findByIdAndClubId(id, clubs.currentId()).orElseThrow(() -> new ActivityNotFoundException(id));
     }
 
     private void checkStatus(String status) {

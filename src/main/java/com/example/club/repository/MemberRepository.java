@@ -7,8 +7,14 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface MemberRepository extends JpaRepository<Member, Long> {
-    Optional<Member> findByStudentNumber(String studentNumber);
-    Page<Member> findByNameContaining(String name, Pageable pageable);
-    Page<Member> findByDepartment(String department, Pageable pageable);
-    Page<Member> findByDepartmentAndNameContaining(String department, String name, Pageable pageable);
+    Optional<Member> findByClubIdAndStudentNumber(Long clubId, String studentNumber);
+    Page<Member> findByClubIdAndNameContaining(Long clubId, String name, Pageable pageable);
+    Page<Member> findByClubIdAndDepartment(Long clubId, String department, Pageable pageable);
+    Page<Member> findByClubIdAndDepartmentAndNameContaining(Long clubId, String department, String name, Pageable pageable);
+    Optional<Member> findByIdAndClubId(Long id, Long clubId);
+    Page<Member> findByClubId(Long clubId, Pageable pageable);
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    Optional<Member> findForUpdateByIdAndClubId(Long id, Long clubId);
+
+    java.util.List<Member> findByEmailIgnoreCase(String email);
 }
