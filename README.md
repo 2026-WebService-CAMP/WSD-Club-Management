@@ -53,6 +53,12 @@ Google OAuth 웹 클라이언트에 로컬 리디렉션 URI `http://localhost:51
 
 [로컬 Swagger UI](http://localhost:8080/swagger-ui.html)와 [OpenAPI JSON](http://localhost:8080/v3/api-docs)에서 경로를 확인합니다. 실제 회원·활동 요청에는 인증 세션이 필요합니다. [프론트엔드 실행 안내](https://github.com/2026-WebService-CAMP/WSD-Club-Management-front#readme)에 따라 브라우저에서 로그인하세요.
 
+## 발표용 데모와 운영 모드
+
+`CAMP_DEMO_MODE=true`가 기본값입니다. Google에서 이메일 인증을 마친 사용자에게 God's fellows(-4)와 한방스윙스(-5)를 공통으로 보여 줍니다. 데모 데이터는 모든 로그인 사용자가 볼 수 있으므로 가상 명단과 공개 가능한 자료만 입력하세요. Google OAuth 클라이언트의 허용 대상도 확인해야 합니다.
+
+운영 시에는 `CAMP_DEMO_MODE=false`로 설정하세요. 아래 학교 이메일과 소속 조건은 운영 모드에 해당합니다. 운영용 동아리는 양수 ID를 사용합니다.
+
 ## 역할과 동아리 선택
 
 | 역할 | 접근 범위 | 가능한 작업 |
@@ -93,7 +99,7 @@ Google OAuth 웹 클라이언트에 로컬 리디렉션 URI `http://localhost:51
 ## 테스트와 배포
 
 ```bash
-./gradlew test --tests '*ClubServiceTest'
+./gradlew test --tests '*ClubServiceTest' --tests '*CampWorkflowTest'
 ./gradlew bootJar
 ```
 

@@ -2,6 +2,7 @@ package com.example.club.controller;
 
 
 import com.example.club.service.ClubService;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -23,6 +24,8 @@ public class AuthController {
         this.clubs = clubs;
     }
 
+    @Operation(summary = "로그인 사용자와 선택 가능한 동아리 조회",
+            description = "demo가 true이면 God's fellows와 한방스윙스만 반환하며, 각 동아리의 role로 관리 권한을 구분합니다.")
     @GetMapping("/me")
     public Map<String, Object> me(Authentication authentication) {
         if (!(authentication.getPrincipal() instanceof OidcUser user)) {
@@ -39,6 +42,7 @@ public class AuthController {
         response.put("picture", user.getClaimAsString("picture"));
         response.put("role", role);
         response.put("clubs", clubs.available());
+        response.put("demo", clubs.isDemo());
 
         return response;
     }

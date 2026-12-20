@@ -18,20 +18,14 @@ public class OAuth2UserService extends OidcUserService {
     @Value("${app.auth.admin-emails}")
     private String adminEmails;
 
+    @Value("${app.clubs.demo}")
+    private boolean demo;
+
     @Override
     public OidcUser loadUser(OidcUserRequest userRequest)
         throws OAuth2AuthenticationException {
         OidcUser oidcUser = super.loadUser(userRequest);
-        String email = oidcUser.getClaimAsString("email");
-
-        if(!StringUtils.hasText(email) || !email.toLowerCase().endsWith("@handong.ac.kr")) {
-            throw new OAuth2AuthenticationException(new OAuth2Error("invalid_email"), "한동대 계정으로만 접근이 가능합니다");
-        }
-
-        Boolean emailVerified = oidcUser.getClaim("email_verified");
-        if(!Boolean.TRUE.equals(emailVerified)) {
-            throw new OAuth2AuthenticationException(new OAuth2Error("email_not_verified"), "인증되지 않은 계정입니다.");
-        }
+        String email = verifiedEmail(oidcUser, demo);
 
         List<String> admins = new ArrayList<>();
         String[] emailArray = adminEmails.split(",");
@@ -43,5 +37,19 @@ public class OAuth2UserService extends OidcUserService {
 
         return new DefaultOidcUser(List.of(new SimpleGrantedAuthority(role)),
                 oidcUser.getIdToken(), oidcUser.getUserInfo(), "sub");
+    }
+
+    static String verifiedEmail(OidcUser oidcUser, boolean demo) {
+        String email = oidcUser.getClaimAsString("email");
+        if (!StringUtils.hasText(email) || (!demo && !email.toLowerCase(Locale.ROOT).endsWith("@handong.ac.kr"))) {
+            throw new OAuth2AuthenticationException(new OAuth2Error("invalid_email"), "로그인 가능한 이메일을 확인해 주세요");
+        }
+
+        Boolean emailVerified = oidcUser.getClaim("email_verified");
+        if(!Boolean.TRUE.equals(emailVerified)) {
+            throw new OAuth2AuthenticationException(new OAuth2Error("email_not_verified"), "인증되지 않은 계정입니다.");
+        }
+
+        return email;
     }
 }
