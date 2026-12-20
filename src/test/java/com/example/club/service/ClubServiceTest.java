@@ -16,7 +16,7 @@ import static org.mockito.Mockito.*;
 class ClubServiceTest {
     private final MockHttpServletRequest request = new MockHttpServletRequest();
     private final MemberRepository members = mock(MemberRepository.class);
-    private final ClubService clubs = new ClubService(request, members, "1=CAMP,2=포커스,3=어쿠스틱");
+    private final ClubService clubs = new ClubService(request, members, "1=CAMP,2=포커스,3=어쿠스틱", false);
 
     ClubServiceTest() {
         OidcUser user = mock(OidcUser.class);
@@ -83,5 +83,54 @@ class ClubServiceTest {
         assertTrue(service.changeRole(1L, true, member.getEmail()).clubAdmin());
         assertThrows(ResponseStatusException.class, () -> service.delete(1L));
         assertFalse(service.changeRole(1L, false, member.getEmail()).clubAdmin());
+    }
+
+    @Test
+    void demoOnlyShowsTwoIsolatedClubs() {
+        ClubService service = new ClubService(request, members, "1=CAMP", true);
+        assertEquals(List.of("God's fellows", "한방스윙스"),
+                service.available().stream().map(ClubService.Club::name).toList());
+        var auth = (org.springframework.security.core.Authentication) request.getUserPrincipal();
+        assertFalse(service.allowWrite(auth, "-4"));
+        request.addHeader("X-Club-Id", "4");
+        assertThrows(ResponseStatusException.class, service::currentId);
+        Member manager = registered(-4);
+        manager.setClubAdmin(true);
+        when(members.findByEmailIgnoreCase(manager.getEmail())).thenReturn(List.of(manager, registered(1)));
+        assertTrue(service.allowWrite(auth, "-4"));
+        assertFalse(service.allowWrite(auth, "-5"));
+        request.addUserRole("ADMIN");
+        assertEquals(List.of(-4L, -5L), service.available().stream().map(ClubService.Club::id).toList());
+        assertThrows(ResponseStatusException.class, service::currentId);
+    }
+
+    @Test
+    void demoSelectionUsesOnlyTheTwoProfilesEvenWithExistingMemberships() {
+        ClubService service = new ClubService(request, members, "1=CAMP,2=포커스,3=어쿠스틱", true);
+        when(members.findByEmailIgnoreCase("student@handong.ac.kr"))
+                .thenReturn(List.of(registered(1), registered(2), registered(3)));
+        for (Long id : List.of(-4L, -5L)) {
+            request.removeAttribute("camp.club");
+            request.removeHeader("X-Club-Id");
+            request.addHeader("X-Club-Id", id.toString());
+            assertEquals(id, service.currentId());
+            assertFalse(service.canManage());
+        }
+        request.addUserRole("ADMIN");
+        assertEquals(List.of("God's fellows", "한방스윙스"),
+                service.available().stream().map(ClubService.Club::name).toList());
+    }
+
+    @Test
+    void verifiedExternalEmailIsAcceptedOnlyForDemo() {
+        OidcUser user = mock(OidcUser.class);
+        when(user.getClaimAsString("email")).thenReturn("guest@gmail.com");
+        when(user.getClaim("email_verified")).thenReturn(true);
+        assertEquals("guest@gmail.com", OAuth2UserService.verifiedEmail(user, true));
+        assertThrows(org.springframework.security.oauth2.core.OAuth2AuthenticationException.class,
+                () -> OAuth2UserService.verifiedEmail(user, false));
+        when(user.getClaim("email_verified")).thenReturn(false);
+        assertThrows(org.springframework.security.oauth2.core.OAuth2AuthenticationException.class,
+                () -> OAuth2UserService.verifiedEmail(user, true));
     }
 }
